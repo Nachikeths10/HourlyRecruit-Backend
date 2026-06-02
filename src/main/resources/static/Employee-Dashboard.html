@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Employee Dashboard</title>
+
+    <style>
+
+        body{
+            font-family: Arial;
+            background:#f4f7fc;
+            padding:30px;
+        }
+
+        h1{
+            text-align:center;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            background:white;
+        }
+
+        th{
+            background:#007bff;
+            color:white;
+            padding:12px;
+        }
+
+        td{
+            padding:10px;
+            border:1px solid #ddd;
+            text-align:center;
+        }
+
+        button{
+            background:#007bff;
+            color:white;
+            border:none;
+            padding:8px 15px;
+            cursor:pointer;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<h1>Employee Dashboard</h1>
+
+<table>
+
+    <thead>
+
+    <tr>
+
+        <th>Work Title</th>
+
+        <th>Start Time</th>
+
+        <th>End Time</th>
+
+        <th>Status</th>
+
+        <th>Manager File</th>
+
+        <th>Employee Upload</th>
+
+        <th>Update Status</th>
+
+    </tr>
+
+    </thead>
+
+    <tbody id="taskBody">
+
+    </tbody>
+
+</table>
+
+<script>
+
+const employeeId = 1;
+
+async function fetchTasks() {
+
+    const response = await fetch(
+        `http://localhost:8080/tasks/employee/${employeeId}`
+    );
+
+    const tasks = await response.json();
+
+    console.log(tasks);
+
+    const taskBody =
+        document.getElementById("taskBody");
+
+    taskBody.innerHTML = "";
+
+    tasks.forEach(task => {
+
+        const row = `
+
+        <tr>
+
+            <td>${task.workTitle}</td>
+
+            <td>${task.assignStartTime}</td>
+
+            <td>${task.assignEndTime}</td>
+
+            <td>${task.workStatus}</td>
+
+            <td>
+
+                <button onclick="downloadFile()">
+
+                    Download
+
+                </button>
+
+            </td>
+
+            <td>
+
+                <input type="file">
+
+            </td>
+
+            <td>
+
+                <select id="status-${task.workId}">
+
+                    <option value="IN_PROGRESS">
+                        IN_PROGRESS
+                    </option>
+
+                    <option value="COMPLETED">
+                        COMPLETED
+                    </option>
+
+                </select>
+
+                <button
+                    onclick="updateStatus(${task.workId})">
+
+                    Update
+
+                </button>
+
+            </td>
+
+        </tr>
+        `;
+
+        taskBody.innerHTML += row;
+    });
+}
+
+async function updateStatus(workId) {
+
+    const status =
+        document.getElementById(
+            `status-${workId}`
+        ).value;
+
+    await fetch(
+        `http://localhost:8080/tasks/status/${workId}`,
+        {
+
+            method:"PUT",
+
+            headers:{
+                "Content-Type":
+                "application/json"
+            },
+
+            body: JSON.stringify({
+
+                workStatus: status
+            })
+        }
+    );
+
+    alert("Status Updated");
+
+    fetchTasks();
+}
+
+function downloadFile(){
+
+    alert("Manager File Downloaded");
+}
+
+fetchTasks();
+
+</script>
+
+</body>
+
+</html>

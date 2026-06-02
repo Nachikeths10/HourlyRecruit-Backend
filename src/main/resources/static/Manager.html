@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width,
+                   initial-scale=1.0">
+
+    <title>Manager Dashboard</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, sans-serif;
+        }
+
+        body{
+            background:#f4f6f9;
+            padding:30px;
+        }
+
+        h1{
+            text-align:center;
+            margin-bottom:30px;
+        }
+
+        .container{
+            width:50%;
+            margin:auto;
+            background:white;
+            padding:30px;
+            border-radius:10px;
+        }
+
+        input{
+            width:100%;
+            padding:12px;
+            margin-bottom:15px;
+        }
+
+        button{
+            width:100%;
+            padding:12px;
+            background:#007bff;
+            color:white;
+            border:none;
+            cursor:pointer;
+            font-size:16px;
+            border-radius:5px;
+        }
+
+        button:hover{
+            background:#0056b3;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<h1>Manager Dashboard</h1>
+
+<div class="container">
+
+    <input type="number"
+           id="employeeId"
+           placeholder="Employee ID">
+
+    <input type="text"
+           id="employeeName"
+           placeholder="Employee Name">
+
+    <input type="text"
+           id="workTitle"
+           placeholder="Work Title">
+
+    <label>Start Time</label>
+
+    <input type="datetime-local"
+           id="assignStartTime">
+
+    <label>End Time</label>
+
+    <input type="datetime-local"
+           id="assignEndTime">
+
+    <label>Upload Requirement File</label>
+
+    <input type="file"
+           id="managerFile">
+
+    <button onclick="assignTask()">
+
+        Assign Task
+
+    </button>
+
+</div>
+
+<script>
+
+const managerFiles = {};
+
+// ASSIGN TASK
+async function assignTask(){
+
+    const employeeId =
+        document.getElementById(
+            "employeeId"
+        ).value;
+
+    const employeeName =
+        document.getElementById(
+            "employeeName"
+        ).value;
+
+    const workTitle =
+        document.getElementById(
+            "workTitle"
+        ).value;
+
+    const assignStartTime =
+        document.getElementById(
+            "assignStartTime"
+        ).value;
+
+    const assignEndTime =
+        document.getElementById(
+            "assignEndTime"
+        ).value;
+
+    // FRONTEND FILE ONLY
+    const file =
+        document.getElementById(
+            "managerFile"
+        ).files[0];
+
+    managerFiles[employeeId] = file;
+
+    const response = await fetch(
+
+        "http://localhost:8080/tasks/assign",
+
+        {
+            method:"POST",
+
+            headers:{
+                "Content-Type":
+                "application/json"
+            },
+
+            body: JSON.stringify({
+
+                employeeId:
+                    employeeId,
+
+                employeeName:
+                    employeeName,
+
+                workTitle:
+                    workTitle,
+
+                assignStartTime:
+                    assignStartTime,
+
+                assignEndTime:
+                    assignEndTime
+            })
+        }
+    );
+
+    const result =
+        await response.json();
+
+    alert(
+
+        "Task Assigned Successfully"
+    );
+
+    console.log(result);
+}
+
+</script>
+
+</body>
+
+</html>
